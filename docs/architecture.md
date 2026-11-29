@@ -42,3 +42,5 @@ PostgreSQL  (constraints, foreign keys, migrations)
 - `js/data.js` uses a synchronous request so the other scripts work unchanged. An asynchronous version would be better.
 - The admin has no web screen yet: moderation uses the API directly.
 - The live GitHub Pages site has no backend until the API is deployed, so it shows the sample homes.
+- The free hosting plan sleeps when idle, so the first request after a pause can take up to a minute.
+- Photos uploaded on the free plan are lost when the service redeploys.

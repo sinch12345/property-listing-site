@@ -1,6 +1,6 @@
 # Nestora API reference
 
-Base URL (development): `http://localhost:3000`
+Base URL (live): `https://property-listing-site-gx02.onrender.com`
 
 All requests and responses use JSON. Errors look like `{ "error": "message" }`. Validation errors also include `"fields": { "fieldName": "message" }`.
 
