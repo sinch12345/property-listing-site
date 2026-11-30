@@ -34,6 +34,7 @@ PostgreSQL  (constraints, foreign keys, migrations)
 - **Photo uploads** use a hashed one-time token instead of accounts.
 - **Listings are rejected, not deleted,** so history is kept.
 - **Favorites, compare list, theme and settings** stay in the browser because they are personal.
+- **Accounts:** visitors can browse without signing in. Saving, listing and enquiring need an account (Google or email and password). The server enforces this, not just the popup. Passwords are bcrypt-hashed, Google tokens are verified server-side, and every `/api/me` query filters by the id in the token.
 
 ## Known limitations
 - Rate-limit counters are in memory: they reset on restart and aren't shared across several servers.

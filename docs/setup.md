@@ -32,7 +32,7 @@ Edit `.env`:
 | `PORT` | Server port | `3000` |
 | `DATABASE_URL` | PostgreSQL connection string | `postgres://nestora_app:PASSWORD@localhost:5432/nestora` |
 | `CORS_ORIGIN` | The exact address of the frontend | `http://127.0.0.1:5500` |
-| `JWT_SECRET` | Signs admin tokens, 32+ characters | generate below |
+| `JWT_SECRET` | Signs admin tokens, 32+ characters | generate below || `GOOGLE_CLIENT_ID` | Google OAuth client ID, used to verify Google sign-in | `123-abc.apps.googleusercontent.com` |
 
 Generate a secret:
 

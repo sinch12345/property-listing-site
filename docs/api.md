@@ -98,3 +98,21 @@ Paged with `limit` and `offset`. Includes visitor name and email.
 
 ### GET /api/admin/contact-messages
 Paged with `limit` and `offset`.
+
+
+## User accounts
+
+Visitors can browse homes and use the contact form without an account. Saving homes, listing a property and sending an enquiry need one. Send `Authorization: Bearer <token>`.
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| POST /api/auth/register | none | Body `name`, `email`, `password` (8+). 201 with `token` and `user`. 409 if the email exists |
+| POST /api/auth/login | none | Body `email`, `password`. 200 with `token` and `user`. 401 with a generic message |
+| POST /api/auth/google | none | Body `credential` (Google ID token, verified on the server). 200 with `token` and `user` |
+| GET /api/auth/me | user | Current user |
+| GET /api/me/favorites | user | `{ ids: [] }` of saved home ids |
+| PUT /api/me/favorites | user | Body `{ ids: [] }`. Replaces the saved list. Unapproved or unknown ids are dropped |
+| GET /api/me/listings | user | The user's own listings with status |
+| GET /api/me/enquiries | user | The user's own enquiries |
+
+`POST /api/properties` and `POST /api/enquiries` now require a user token and store the user's id. User tokens last 7 days and carry `kind: user`, so admin and user tokens cannot be swapped.
