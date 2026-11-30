@@ -10,6 +10,7 @@ const enquiryRoutes = require('./routes/enquiries');
 const propertyRoutes = require('./routes/properties');
 const adminRoutes = require('./routes/admin');
 const authRoutes = require('./routes/auth');
+const meRoutes = require('./routes/me');
 
 const app = express();
 
@@ -31,6 +32,8 @@ app.post('/api/properties/:id/photos', limits.photos);
 
 app.use('/api/properties/:id/photos', express.json({ limit: '600kb' }));
 app.use(express.json({ limit: '100kb' }));
+
+app.use('/api/me', meRoutes);
 
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), {
   maxAge: '7d',
