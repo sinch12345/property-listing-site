@@ -3296,3 +3296,98 @@ html[data-motion="reduced"] :is(.badge, .star, .win, .pin) { animation: none; }
   font-weight: 500;
   color: var(--terracotta);
 }
+
+/* ===== auth-modal ===== */
+body.modal-open { overflow: hidden; }
+
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 19, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.auth-modal[hidden] { display: none; }
+
+.auth-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 44px 36px 32px;
+  border-radius: 60px 60px 28px 28px;
+  background: var(--white);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  animation: swapIn 0.35s ease;
+}
+
+.auth-card h2 { margin-bottom: 8px; font-size: 1.9rem; text-align: center; }
+
+.auth-reason {
+  margin-bottom: 22px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: rgba(30, 42, 36, 0.7);
+}
+
+.auth-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: var(--sage);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--forest);
+  cursor: pointer;
+}
+
+.g-btn { display: flex; justify-content: center; min-height: 44px; }
+
+.auth-or {
+  position: relative;
+  margin: 18px 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(30, 42, 36, 0.6);
+}
+
+.auth-or::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px dashed rgba(31, 61, 47, 0.3);
+}
+
+.auth-or span { position: relative; padding: 0 12px; background: var(--white); }
+
+.auth-tabs { margin-bottom: 16px; }
+
+.auth-form { display: grid; gap: 12px; }
+
+.auth-form input {
+  width: 100%;
+  padding: 14px 20px;
+  border: 1px solid rgba(31, 61, 47, 0.25);
+  border-radius: 22px;
+  background: var(--paper);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.auth-form input[hidden] { display: none; }
+.auth-form input:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+[data-theme="dark"] .auth-reason,
+[data-theme="dark"] .auth-or { color: var(--muted); }
+[data-theme="dark"] .auth-form input { border-color: var(--line); }
