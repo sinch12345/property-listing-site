@@ -11,6 +11,7 @@
     <div class="user-drop" id="userDrop" hidden>
       <strong id="userName"></strong>
       <small id="userEmail"></small>
+            <a href="account.html">My account</a>
       <a href="saved.html">Saved homes</a>
       <button type="button" id="signOutBtn">Sign out</button>
     </div>`;
