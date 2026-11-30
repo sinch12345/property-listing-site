@@ -57,4 +57,33 @@ router.put('/favorites', async (req, res, next) => {
   }
 });
 
+
+router.get('/listings', async (req, res, next) => {
+  try {
+    const r = await db.query(
+      `SELECT p.id, p.title, n.name AS location, p.type, p.price, p.status, p.created_at
+       FROM properties p JOIN neighborhoods n ON n.id = p.neighborhood_id
+       WHERE p.user_id = $1 ORDER BY p.created_at DESC LIMIT 100`,
+      [req.user.id]
+    );
+    res.json({ listings: r.rows.map((x) => ({ ...x, id: Number(x.id) })) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/enquiries', async (req, res, next) => {
+  try {
+    const r = await db.query(
+      `SELECT e.id, e.property_id, p.title AS property_title, e.message, e.created_at
+       FROM enquiries e JOIN properties p ON p.id = e.property_id
+       WHERE e.user_id = $1 ORDER BY e.created_at DESC LIMIT 100`,
+      [req.user.id]
+    );
+    res.json({ enquiries: r.rows.map((x) => ({ ...x, id: Number(x.id), property_id: Number(x.property_id) })) });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
