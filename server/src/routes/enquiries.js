@@ -1,6 +1,7 @@
 const express = require('express');
 const { z } = require('zod');
 const db = require('../db');
+const requireUser = require('../middleware/user');
 
 const router = express.Router();
 
@@ -11,7 +12,7 @@ const enquirySchema = z.object({
   message: z.string().trim().min(1, 'Message is required').max(2000)
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireUser, async (req, res, next) => {
   const parsed = enquirySchema.safeParse(req.body);
   if (!parsed.success) {
     const fields = {};
@@ -29,16 +30,16 @@ router.post('/', async (req, res, next) => {
       return res.status(404).json({ error: 'Home not found' });
     }
 
-        const result = await db.query(
-      `INSERT INTO enquiries (property_id, name, email, message)
-       SELECT $1, $2, $3, $4
+           const result = await db.query(
+      `INSERT INTO enquiries (property_id, name, email, message, user_id)
+       SELECT $1, $2, $3, $4, $5::bigint
        WHERE NOT EXISTS (
          SELECT 1 FROM enquiries
          WHERE property_id = $1 AND email = $3 AND message = $4
            AND created_at > now() - interval '10 minutes'
        )
        RETURNING id`,
-      [propertyId, name, email, message]
+      [propertyId, name, email, message, req.user.id]
     );
     if (!result.rowCount) {
       return res.status(409).json({ error: 'You already sent this enquiry. We will be in touch.' });

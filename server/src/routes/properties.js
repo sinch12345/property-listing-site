@@ -4,6 +4,7 @@ const db = require('../db');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const requireUser = require('../middleware/user');
 
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -116,7 +117,7 @@ const createSchema = z.object({
   ownerEmail: z.string().trim().toLowerCase().email('Enter a valid email').max(254)
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireUser, async (req, res, next) => {
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) {
     const fields = {};
@@ -141,12 +142,12 @@ router.post('/', async (req, res, next) => {
       return res.status(409).json({ error: 'You already submitted this listing.' });
     }
 
-       const row = await client.query(
+          const row = await client.query(
       `INSERT INTO properties
-         (title, neighborhood_id, type, price, beds, baths, area, owner_name, owner_email, upload_token_hash)
-       VALUES ($1, (SELECT id FROM neighborhoods WHERE name = $2), $3, $4, $5, $6, $7, $8, $9, $10)
+         (title, neighborhood_id, type, price, beds, baths, area, owner_name, owner_email, upload_token_hash, user_id)
+       VALUES ($1, (SELECT id FROM neighborhoods WHERE name = $2), $3, $4, $5, $6, $7, $8, $9, $10, $11)
        RETURNING id`,
-      [h.title, h.location, h.type, h.price, h.beds, h.baths, h.area, h.ownerName, h.ownerEmail, sha256(token)]
+      [h.title, h.location, h.type, h.price, h.beds, h.baths, h.area, h.ownerName, h.ownerEmail, sha256(token), req.user.id]
     );
     for (const vibe of vibes) {
       await client.query('INSERT INTO property_vibes (property_id, vibe) VALUES ($1, $2)', [row.rows[0].id, vibe]);
