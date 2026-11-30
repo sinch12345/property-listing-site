@@ -6,6 +6,8 @@ const config = require('../config');
 const db = require('../db');
 const limits = require('../middleware/limits');
 const requireUser = require('../middleware/user');
+const { OAuth2Client } = require('google-auth-library');
+const google = new OAuth2Client(config.googleClientId);
 
 const router = express.Router();
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
@@ -69,6 +71,48 @@ router.post('/login', limits.login, async (req, res, next) => {
 
 router.get('/me', requireUser, (req, res) => {
   res.json({ user: req.user });
+});
+
+router.post('/google', limits.login, async (req, res, next) => {
+  const parsed = z.object({ credential: z.string().min(20).max(4000) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid input' });
+
+  let info;
+  try {
+    const ticket = await google.verifyIdToken({
+      idToken: parsed.data.credential,
+      audience: config.googleClientId
+    });
+    info = ticket.getPayload();
+  } catch (err) {
+    return res.status(401).json({ error: 'Google sign-in failed' });
+  }
+  if (!info || !info.email || !info.email_verified) {
+    return res.status(401).json({ error: 'Google sign-in failed' });
+  }
+
+  const email = info.email.toLowerCase();
+  const name = (info.name || email.split('@')[0]).slice(0, 100);
+  try {
+    let user = (await db.query('SELECT id, name, email FROM users WHERE google_id = $1', [info.sub])).rows[0];
+    if (!user) {
+      user = (await db.query(
+        'UPDATE users SET google_id = $1 WHERE email = $2 AND google_id IS NULL RETURNING id, name, email',
+        [info.sub, email]
+      )).rows[0];
+    }
+    if (!user) {
+      user = (await db.query(
+        `INSERT INTO users (name, email, google_id) VALUES ($1, $2, $3)
+         ON CONFLICT (email) DO NOTHING RETURNING id, name, email`,
+        [name, email, info.sub]
+      )).rows[0];
+    }
+    if (!user) return res.status(409).json({ error: 'This email is linked to another Google account.' });
+    res.json(issue(user));
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

@@ -1,6 +1,6 @@
 require('dotenv').config();
 
-const REQUIRED = ['DATABASE_URL', 'CORS_ORIGIN', 'JWT_SECRET'];
+const REQUIRED = ['DATABASE_URL', 'CORS_ORIGIN', 'JWT_SECRET', 'GOOGLE_CLIENT_ID'];
 const missing = REQUIRED.filter((name) => !process.env[name]);
 
 if (missing.length) {
@@ -19,5 +19,6 @@ module.exports = {
   port: Number(process.env.PORT) || 3000,
   databaseUrl: process.env.DATABASE_URL,
   corsOrigin: process.env.CORS_ORIGIN,
-  jwtSecret: process.env.JWT_SECRET
+  jwtSecret: process.env.JWT_SECRET,
+    googleClientId: process.env.GOOGLE_CLIENT_ID,
 };
