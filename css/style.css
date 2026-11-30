@@ -175,7 +175,7 @@ h3 {
 .nav a {
   position: relative;
   font-weight: 500;
-  padding: 4px 0;
+  padding: 6px 6px;
 }
 
 /* animated underline on hover */
@@ -2785,8 +2785,17 @@ html[data-motion="reduced"] :is(.badge, .star, .win, .pin) { animation: none; }
 .shop .filter-selects {
   display: flex;
   flex-direction: column;
+  align-items: stretch; /* fix: base rule had align-items:end, which right-aligned the fields when the sidebar stacks */
   gap: 18px;
 }
+
+.shop .filter-selects .filter-field,
+.shop .filter-selects .filter-field select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.range-head { gap: 12px; }
 
 .shop .vibe-row {
   flex-direction: column;

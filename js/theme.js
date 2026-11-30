@@ -19,7 +19,7 @@
 
   function resolve() {
     var c = chosen();
-    return c === 'auto' ? (media.matches ? 'dark' : 'light') : c;
+    return 'light'; /* dark theme removed: site is always light */
   }
 
   function paint() {
@@ -59,11 +59,6 @@
   paint();
 
   document.addEventListener('DOMContentLoaded', paint);
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('#themeBtn')) return;
-    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-  });
 
   if (media.addEventListener) {
     media.addEventListener('change', function () {
