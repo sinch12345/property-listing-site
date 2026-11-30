@@ -246,6 +246,7 @@ function renderDetail(p) {
     const enquiryForm = document.getElementById('enquiryForm');
   enquiryForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+        if (!(await NestoraAuth.require('Sign in to send an enquiry about this home.'))) return;
     const err = document.getElementById('enquiryError');
     const btn = enquiryForm.querySelector('button[type="submit"]');
     const fields = enquiryForm.querySelectorAll('input, textarea');

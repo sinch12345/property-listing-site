@@ -152,6 +152,7 @@ if (listForm) {
   /* ---- Submit: save the listing in this browser ---- */
     listForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+        if (!(await NestoraAuth.require('Sign in to list your property.'))) return;
     const err = document.getElementById('listError');
     const btn = listForm.querySelector('button[type="submit"]');
     err.textContent = '';
