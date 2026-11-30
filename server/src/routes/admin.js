@@ -26,8 +26,7 @@ router.post('/login', async (req, res, next) => {  const parsed = loginSchema.sa
     if (!found.rowCount || !ok) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
-    const token = jwt.sign({ sub: found.rows[0].id }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '2h' });
-    res.json({ token, expiresIn: 7200 });
+const token = jwt.sign({ sub: found.rows[0].id, kind: 'admin' }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '2h' });    res.json({ token, expiresIn: 7200 });
   } catch (err) {
     next(err);
   }

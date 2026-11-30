@@ -9,6 +9,7 @@ async function requireAdmin(req, res, next) {
 
   try {
     const payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
+        if (payload.kind !== 'admin') return res.status(401).json({ error: 'Login required' });
     const admin = await db.query('SELECT id, email FROM admins WHERE id = $1', [payload.sub]);
     if (!admin.rowCount) return res.status(401).json({ error: 'Login required' });
     req.admin = admin.rows[0];
