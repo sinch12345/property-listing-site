@@ -43,8 +43,9 @@
               : esc(l.title);
             return '<li><span>' + link + '<small>' + esc(l.location) + ' · ' + esc(l.type) +
               ' · $' + l.price.toLocaleString('en-US') + ' · ' + date(l.created_at) +
-              '</small></span><b class="status ' + l.status + '">' + l.status + '</b></li>';
-          }).join('')
+              '</small></span><b class="status ' + l.status + '">' + l.status + '</b>' +
+              (l.status !== 'approved' ? '<button type="button" class="btn btn-ghost btn-sm" data-del="' + l.id + '">Delete</button>' : '') +
+              '</li>';          }).join('')
         : '<li class="acct-empty">No listings yet. <a href="list.html">List a property →</a></li>';
 
       var enqHTML = enquiries.length
@@ -66,7 +67,22 @@
       if (NestoraAuth.user()) root.innerHTML = '<p class="empty-note">Could not load your account. Please try again.</p>';
     }
   }
-
+  root.addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-del]');
+    if (!b) return;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      b.textContent = 'Tap again to confirm';
+      setTimeout(function () { b.classList.remove('armed'); b.textContent = 'Delete'; }, 3000);
+      return;
+    }
+    var res = await fetch(API + '/api/me/listings/' + b.dataset.del, {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + NestoraAuth.token() }
+    });
+    if (res.status === 401) NestoraAuth.signOut();
+    else draw();
+  });
   document.addEventListener('nestora:auth', draw);
   draw();
 })();
