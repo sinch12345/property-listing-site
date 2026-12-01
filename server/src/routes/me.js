@@ -86,4 +86,35 @@ router.get('/enquiries', async (req, res, next) => {
   }
 });
 
+router.delete('/listings/:id', async (req, res, next) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid id' });
+
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query(
+      'SELECT status FROM properties WHERE id = $1 AND user_id = $2 FOR UPDATE',
+      [id, req.user.id]
+    );
+    if (!found.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Listing not found' });
+    }
+    if (found.rows[0].status === 'approved') {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'Live listings cannot be deleted. Contact us to remove it.' });
+    }
+    await client.query('DELETE FROM enquiries WHERE property_id = $1', [id]);
+    await client.query('DELETE FROM properties WHERE id = $1', [id]);
+    await client.query('COMMIT');
+    res.status(204).end();
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
 module.exports = router;
