@@ -37,6 +37,8 @@ An editorial, boutique-hotel look. Doorway-shaped arches frame every image, on a
 - Server-side validation (Zod) and consistent error responses
 - Admin login (bcrypt passwords, signed tokens) with moderation of pending listings
 - Rate limits, security headers, narrow CORS, no secrets in code
+- User accounts: email and password or Google sign-in; browsing stays open, while saving homes, listing and enquiring need a login
+- Per-user favorites, "My account" page (own listings and enquiries), delete own pending listings
 
 ## Structure
 ```
@@ -50,18 +52,54 @@ An editorial, boutique-hotel look. Doorway-shaped arches frame every image, on a
 ```
 
 ## Run locally
-Full steps are in [docs/setup.md](docs/setup.md). In short:
+
+Requirements: Node.js 20+, PostgreSQL 16+, VS Code with Live Server.
+
+1. Create a database and user (as the PostgreSQL admin):
+   ```sql
+   CREATE ROLE nestora_app LOGIN PASSWORD 'choose-a-password';
+   CREATE DATABASE nestora OWNER nestora_app;
+   ```
+2. Configure and install:
+   ```bash
+   cd server
+   npm install
+   cp .env.example .env     # PowerShell: Copy-Item .env.example .env
+   ```
+   Fill in `.env` (see the variable table in [docs/setup.md](docs/setup.md)). `JWT_SECRET` can be generated with
+   `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+3. Create the tables, sample homes and an admin:
+   ```bash
+   npm run migrate
+   npm run seed
+   ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=a-long-password npm run create-admin
+   ```
+   (PowerShell: set `$env:ADMIN_EMAIL` and `$env:ADMIN_PASSWORD` first.)
+4. Start the API: `npm run dev`, then check http://localhost:3000/api/health.
+5. Open the project root with Live Server at `http://127.0.0.1:5500`. The site calls the API automatically on localhost.
+
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV` | `development` or `production` |
+| `PORT` | Server port (default 3000) |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_SSL` | `true` for hosted databases that require SSL |
+| `CORS_ORIGIN` | Exact frontend address allowed to call the API |
+| `JWT_SECRET` | Signs login tokens (32+ characters) |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID for Google sign-in |
+
+No real secrets are committed. `server/.env` is git-ignored and `server/.env.example` holds placeholders.
+
+## Quick API tour
 
 ```bash
-cd server
-npm install
-cp .env.example .env        # then fill in the values
-npm run migrate
-npm run seed
-npm run dev
+curl https://property-listing-site-gx02.onrender.com/api/health
+curl https://property-listing-site-gx02.onrender.com/api/properties
 ```
 
-Then open the site root with VS Code Live Server at `http://127.0.0.1:5500`.
+Full endpoint list: [docs/api.md](docs/api.md).
 
 ## Notes
 Sample homes are demo content. Favorites, compare list and settings are stored in the browser. Photos are stored on the server disk, so on the free host they are lost when the service redeploys.
