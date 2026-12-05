@@ -18,6 +18,7 @@ The API runs on a free plan that sleeps when idle. The first visit can take up t
 - [Setup and deployment guide](docs/setup.md)
 - [Architecture note](docs/architecture.md)
 - [Data needs](docs/data-needs.md)
+- [Task 2: AI-generated build vs hand-coded build](task-2/README.md)
 
 ## Design concept: "Arch & Paper"
 An editorial, boutique-hotel look. Doorway-shaped arches frame every image, on a warm paper-cream palette with forest green, terracotta and gold. Fonts: Fraunces (headings) and DM Sans (body).
